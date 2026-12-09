@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Umrah Companion — Guide, Duas & Ziyarat",
+  "short_name": "Umrah Guide",
+  "description": "An offline-ready Umrah companion with step-by-step Islamic guidance, verified duas in Arabic, Urdu and English, worship counters and Ziyarat maps.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "./index.html#home",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "any",
+  "background_color": "#FFF9F0",
+  "theme_color": "#064E3B",
+  "categories": ["travel", "lifestyle", "books", "education"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Umrah Guide", "short_name": "Guide", "url": "./index.html#guide", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Dua Library", "short_name": "Duas", "url": "./index.html#duas", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Tawaf Counter", "short_name": "Tawaf", "url": "./index.html#counters", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

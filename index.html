@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#064E3B">
+  <meta name="application-name" content="Umrah Guide">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Umrah Guide">
+  <meta name="description" content="An offline-ready Umrah companion with authentic step-by-step guidance, Arabic, Urdu and English duas, worship counters and Ziyarat maps.">
+  <meta name="color-scheme" content="light dark">
+  <title>Umrah Companion — Guide, Duas &amp; Ziyarat</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <style>html{background:#FFF9F0}body{margin:0}#welcome{background:#032f25}.app-shell{min-height:100vh}</style>
+  <script defer src="assets/vendor/leaflet/leaflet.js"></script>
+  <script defer src="data/locations.js"></script>
+  <script defer src="data/duas.js"></script>
+  <script defer src="data/guide.js"></script>
+  <script defer src="app-v2.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div id="networkStatus" class="network-status" role="status" aria-live="polite" hidden>
+    <span class="status-dot"></span><span id="networkStatusText" data-i18n="offlineMessage">You are offline. Guide, duas, counters and local fonts work offline; live map tiles need internet.</span>
+  </div>
+  <div id="offlineSetupBanner" class="offline-setup-banner" role="status" aria-live="polite" hidden>
+    <span class="setup-dot" aria-hidden="true"></span>
+    <span id="offlineSetupText">Preparing your offline Umrah app. Please keep this page open until setup is complete.</span>
+    <button id="offlineRetryBtn" class="setup-retry-btn" type="button" hidden>Retry</button>
+    <button id="offlineDismissBtn" class="setup-dismiss-btn" type="button" aria-label="Dismiss" hidden>×</button>
+  </div>
+
+  <section id="welcome" class="welcome" aria-labelledby="welcomeName">
+    <div class="welcome-media" aria-hidden="true"></div>
+    <div class="welcome-pattern" aria-hidden="true"></div>
+    <div class="welcome-top">
+      <div class="seal monogram" aria-hidden="true">U</div>
+      <span class="eyebrow light">Bismillah — Sacred Journey Companion</span>
+      <button id="welcomeLang" class="glass-button" type="button" aria-label="Switch welcome language">اردو</button>
+    </div>
+    <div class="welcome-content">
+      <div class="bismillah arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <p class="welcome-kicker reveal-mask"><span>Authentic Guidance for the House of Allah</span></p>
+      <h1 id="welcomeName" class="welcome-name reveal-mask"><span>Umrah Companion</span></h1>
+      <p class="welcome-subtitle reveal-mask"><span>Step-by-Step Rites, Verified Duas &amp; Worship Counters</span></p>
+      <div class="gold-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+      <blockquote class="welcome-urdu urdu" lang="ur" dir="rtl">وَأَتِمُّوا الْحَجَّ وَالْعُمْرَةَ لِلَّهِ — اور حج اور عمرہ کو اللہ کے لیے پورا کرو۔</blockquote>
+      <p class="welcome-note">Keep this page open briefly on your first visit until “Offline Ready” appears so every dua, guide and font stays available without internet.</p>
+      <button id="enterApp" class="primary-button welcome-enter" type="button" onclick="window.openCompanion && window.openCompanion()">
+        <span>Begin Your Journey</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <p class="welcome-from">Qur’an 2:196 • Works offline after initial setup</p>
+    </div>
+    <div class="welcome-bottom" aria-hidden="true"><span></span><p>MAKKAH <i></i> MADINAH</p><span></span></div>
+  </section>
+
+  <div id="app" class="app-shell" aria-hidden="true" inert>
+    <header class="app-header">
+      <button class="brand" data-route="home" type="button" aria-label="Go to home">
+        <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+        <span><strong>Umrah</strong><small>SACRED COMPANION</small></span>
+      </button>
+      <div class="header-actions">
+        <button id="headerOfflinePill" class="offline-pill" type="button" data-route="settings" aria-label="Offline status">
+          <span class="offline-pill-dot" aria-hidden="true"></span>
+          <span id="headerOfflineLabel">Checking…</span>
+        </button>
+        <button id="headerLang" class="icon-text-button" type="button" aria-label="Switch language">اردو</button>
+        <button id="settingsShortcut" class="round-button" type="button" aria-label="Open settings" data-route="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 9 19.37a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-1.55-1.03H3v-4h.08A1.7 1.7 0 0 0 4.63 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1-1.55V3h4v.08A1.7 1.7 0 0 0 15 4.63a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9c.23.6.83 1 1.48 1H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="view" tabindex="-1"></main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" data-route="home" class="nav-item active" aria-current="page"><span data-icon="home"></span><small data-i18n="navHome">Home</small></button>
+      <button type="button" data-route="guide" class="nav-item"><span data-icon="guide"></span><small data-i18n="navGuide">Guide</small></button>
+      <button type="button" data-route="places" class="nav-item nav-place"><span class="nav-place-disc" data-icon="pin"></span><small data-i18n="navPlaces">Ziyarat</small></button>
+      <button type="button" data-route="duas" class="nav-item"><span data-icon="dua"></span><small data-i18n="navDuas">Duas</small></button>
+      <button type="button" id="moreButton" class="nav-item" aria-haspopup="dialog"><span data-icon="grid"></span><small data-i18n="navMore">More</small></button>
+    </nav>
+  </div>
+
+  <dialog id="moreSheet" class="sheet">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-heading"><div><p class="eyebrow" data-i18n="yourCompanion">Your companion</p><h2 data-i18n="everythingForJourney">Everything for your journey</h2></div><button class="close-button" data-close="moreSheet" aria-label="Close" type="button">×</button></div>
+    <div id="moreGrid" class="more-grid"></div>
+    <div class="sheet-love"><span class="mini-star" aria-hidden="true">✦</span><p data-i18n="madeFor">Offline-ready Umrah guidance, duas and worship tools.</p></div>
+  </dialog>
+
+  <dialog id="detailDialog" class="detail-dialog"><div id="detailContent"></div></dialog>
+  <dialog id="formDialog" class="form-dialog"><div id="formContent"></div></dialog>
+  <dialog id="confirmDialog" class="confirm-dialog">
+    <div class="confirm-symbol" aria-hidden="true">!</div>
+    <h2 id="confirmTitle">Are you sure?</h2>
+    <p id="confirmText"></p>
+    <div class="dialog-actions"><button id="confirmCancel" class="secondary-button" type="button" data-i18n="cancel">Cancel</button><button id="confirmAccept" class="danger-button" type="button" data-i18n="confirm">Confirm</button></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">Please enable JavaScript to use Umrah Companion. Your guide, counters and saved progress need JavaScript.</div></noscript>
+  <script>
+    (function () {
+      var failedTimer = null;
+      window.openCompanion = function () {
+        var welcome = document.getElementById('welcome');
+        var app = document.getElementById('app');
+        var view = document.getElementById('view');
+        if (!welcome || !app) return;
+        welcome.style.opacity = '0';
+        welcome.style.visibility = 'hidden';
+        welcome.style.pointerEvents = 'none';
+        welcome.setAttribute('hidden', '');
+        app.removeAttribute('inert');
+        app.setAttribute('aria-hidden', 'false');
+        app.classList.add('ready');
+        try { localStorage.setItem('umrah-companion-welcomed', '1'); } catch (e) {}
+        clearTimeout(failedTimer);
+        failedTimer = setTimeout(function () {
+          if (view && view.children.length === 0) {
+            view.innerHTML = '<div class="view-page"><div class="card" style="max-width:620px;margin:30px auto;padding:28px"><p class="eyebrow">Loading pause</p><h1 style="font-family:Georgia,serif;color:#064E3B;margin:8px 0 10px">Umrah Companion did not finish loading</h1><p style="font-size:14px;line-height:1.8;color:#69766F">Please reload once to restore the full guide, duas, Ziyarat and counters. If you opened index.html directly via file://, serve it over HTTPS or localhost so offline caching works.</p><button type="button" class="primary-button" onclick="window.location.reload()">Reload</button></div></div>';
+          }
+        }, 1600);
+      };
+      window.addEventListener('error', function (event) {
+        if (!event || !event.message) return;
+        var banner = document.getElementById('jsErrorBanner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'jsErrorBanner';
+          banner.setAttribute('role', 'alert');
+          banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:88px;z-index:2500;background:#4B2320;color:#fff;padding:11px 15px;border-radius:12px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.2)';
+          document.body.appendChild(banner);
+        }
+        var file = event.filename ? event.filename.split('/').pop().split('?')[0] : 'unknown file';
+        banner.textContent = 'Script error in ' + file + ' at line ' + (event.lineno || '?') + ': ' + event.message + ' — please reload.';
+      });
+    })();
+  </script>
+</body>
+</html>
