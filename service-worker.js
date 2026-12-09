@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'umrah-companion-shell-v2';
-const RUNTIME_CACHE = 'umrah-companion-runtime-v2';
+const SHELL_CACHE = 'umrah-companion-shell-v3';
+const RUNTIME_CACHE = 'umrah-companion-runtime-v3';
 
 const APP_SHELL = [
   './',
@@ -13,9 +13,6 @@ const APP_SHELL = [
   './data/duas.js',
   './data/guide.js',
   './assets/icon.svg',
-  './assets/icon-192.svg',
-  './assets/icon-512.svg',
-  './assets/icon-maskable.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/icon-maskable-192.png',
@@ -30,10 +27,6 @@ const APP_SHELL = [
   './assets/fonts/amiri-05-J7acnpd8CGxBHp2VkaY_zp4.woff2',
   './assets/fonts/dmserifdisplay-06--nFnOHM81r4j6k0gjAW3mujVU2B2G_5x0ujy.woff2',
   './assets/fonts/dmserifdisplay-07--nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0g.woff2',
-  './assets/fonts/manrope-08-xn7gYHE41ni1AdIRggqxSuXd.woff2',
-  './assets/fonts/manrope-09-xn7gYHE41ni1AdIRggOxSuXd.woff2',
-  './assets/fonts/manrope-10-xn7gYHE41ni1AdIRggSxSuXd.woff2',
-  './assets/fonts/manrope-11-xn7gYHE41ni1AdIRggixSuXd.woff2',
   './assets/fonts/manrope-12-xn7gYHE41ni1AdIRggmxSuXd.woff2',
   './assets/fonts/manrope-13-xn7gYHE41ni1AdIRggexSg.woff2',
   './assets/fonts/notonastaliqurdu-14-LhW4MUPbN-oZdNFcBy1-DJYsEoTq5pu3SvoMC9Y.woff2',
@@ -69,14 +62,14 @@ async function precacheBatched(cache) {
   let done = 0;
   const total = APP_SHELL.length;
   const queue = APP_SHELL.slice();
-  const workers = Array.from({ length: 6 }, async () => {
+  const workers = Array.from({ length: 4 }, async () => {
     while (queue.length) {
       const url = queue.shift();
       const mode = url.includes('/assets/') ? 'default' : 'no-cache';
       let lastErr;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const res = await fetchWithTimeout(new Request(url, { cache: mode }), 15000);
+          const res = await fetchWithTimeout(new Request(url, { cache: mode }), 60000);
           if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR') + ' for ' + url);
           await cache.put(url, res);
           lastErr = null;
