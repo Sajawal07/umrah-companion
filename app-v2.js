@@ -725,7 +725,8 @@
       banner.hidden = false;
     } else {
       banner.classList.add('is-preparing');
-      text.textContent = B('Preparing your offline Umrah app. Please keep this page open until setup is complete.', 'آپ کی آف لائن عمرہ ایپ تیار ہو رہی ہے۔ سیٹ اپ مکمل ہونے تک براہِ کرم یہ صفحہ کھلا رکھیں۔');
+      var pctText = offlineStatus.total ? ' (' + nf(offlineStatus.cached) + '/' + nf(offlineStatus.total) + ')' : '';
+      text.textContent = B('Preparing your offline Umrah app. Please keep this page open until setup is complete.', 'آپ کی آف لائن عمرہ ایپ تیار ہو رہی ہے۔ سیٹ اپ مکمل ہونے تک براہِ کرم یہ صفحہ کھلا رکھیں۔') + pctText;
       if (retry) retry.hidden = true;
       if (dismiss) dismiss.hidden = true;
       banner.hidden = false;
@@ -777,7 +778,14 @@
       verifyOfflineReadiness();
     });
     navigator.serviceWorker.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.type === 'SW_ACTIVATED') verifyOfflineReadiness();
+      if (!ev.data) return;
+      if (ev.data.type === 'PRECACHE_PROGRESS') {
+        offlineStatus.cached = ev.data.done || 0;
+        offlineStatus.total = ev.data.total || REQUIRED_OFFLINE_ASSETS.length;
+        updateOfflineUi();
+      } else if (ev.data.type === 'SW_ACTIVATED') {
+        verifyOfflineReadiness();
+      }
     });
 
     navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' }).then(function (reg) {

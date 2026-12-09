@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'umrah-companion-shell-v1';
-const RUNTIME_CACHE = 'umrah-companion-runtime-v1';
+const SHELL_CACHE = 'umrah-companion-shell-v2';
+const RUNTIME_CACHE = 'umrah-companion-runtime-v2';
 
 const APP_SHELL = [
   './',
@@ -58,17 +58,45 @@ function fetchWithTimeout(request, ms) {
   return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 
+async function broadcastProgress(done, total) {
+  try {
+    const clients = await self.clients.matchAll({ includeUncontrolled: true });
+    clients.forEach(c => c.postMessage({ type: 'PRECACHE_PROGRESS', done, total }));
+  } catch (e) {}
+}
+
+async function precacheBatched(cache) {
+  let done = 0;
+  const total = APP_SHELL.length;
+  const queue = APP_SHELL.slice();
+  const workers = Array.from({ length: 6 }, async () => {
+    while (queue.length) {
+      const url = queue.shift();
+      const mode = url.includes('/assets/') ? 'default' : 'no-cache';
+      let lastErr;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await fetchWithTimeout(new Request(url, { cache: mode }), 15000);
+          if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'ERR') + ' for ' + url);
+          await cache.put(url, res);
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (lastErr) throw lastErr;
+      done++;
+      if (done % 6 === 0 || done === total) broadcastProgress(done, total);
+    }
+  });
+  await Promise.all(workers);
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then(cache => Promise.all(
-        APP_SHELL.map(url =>
-          fetch(new Request(url, { cache: 'reload' })).then(res => {
-            if (!res || !res.ok) throw new Error('Precache failed for ' + url);
-            return cache.put(url, res);
-          })
-        )
-      ))
+      .then(cache => precacheBatched(cache))
       .then(() => self.skipWaiting())
   );
 });
